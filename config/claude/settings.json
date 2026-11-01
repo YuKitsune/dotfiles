@@ -1,26 +1,18 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git commit:*)",
-      "Bash(git push:*)",
-      "Bash(gh pr view:*)",
-      "Bash(gh pr create:*)",
-      "Bash(gh pr diff:*)",
-      "Bash(gh issue view:*)"
+      "Bash(git *)",
+      "Bash(gh *)"
     ],
-    "deny": [
-      "Bash(curl:*)",
-      "Bash(git pull:*)",
-      "Bash(gh release create:*)"
-    ],
-    "blockReadsOutsideWorkingDirectories": true
+    "blockReadsOutsideWorkingDirectories": false
   },
   "model": "opus[1m]",
   "disableRemoteControl": true,
   "enabledPlugins": {
     "code-review@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
-    "rust-analyzer-lsp@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true
   },
   "sandbox": {
     "enabled": true,
