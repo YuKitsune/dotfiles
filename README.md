@@ -22,20 +22,20 @@ mkdir -p $DOTFILES
 git clone https://github.com/yukitsune/dotfiles $DOTFILES
 cd $DOTFILES
 
-# Install brew, gum, and plz
+# Install brew, gum, and task
 ./bootstrap-macos.sh
 # or
 ./bootstrap-ubuntu.sh
 ```
 
-Open a new terminal window (or `source ~/.zprofile` on macOS / `source ~/.bashrc` on Ubuntu) so `brew`, `gum`, and `plz` are on your `PATH`.
+Open a new terminal window (or `source ~/.zprofile` on macOS / `source ~/.bashrc` on Ubuntu) so `brew`, `gum`, and `task` are on your `PATH`.
 
 ```sh
 # Windows only: uninstall bloatware before the next step re-adds some of it
-plz system debloat
+task windows:debloat
 
 # Install everything and apply all configuration
-plz apply
+task apply
 ```
 
 You may need to reload the shell after running this.

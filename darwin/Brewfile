@@ -34,6 +34,8 @@ brew "git-cliff"
 brew "glow"
 # Open source programming language to build simple/reliable/efficient software
 brew "go"
+# Task runner / simpler Make alternative written in Go
+brew "go-task"
 # Tool for glamorous shell scripts
 brew "gum"
 # Kubernetes package manager
@@ -167,4 +169,3 @@ vscode "vscode-icons-team.vscode-icons"
 vscode "wayou.vscode-todo-highlight"
 vscode "ziglang.vscode-zig"
 go "sigs.k8s.io/kind"
-cargo "plz", source: "https://github.com/YuKitsune/plz"

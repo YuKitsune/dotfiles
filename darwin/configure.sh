@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# Resolve relative to this script's own location, not $PWD - plz runs this
-# with its cwd set to the directory containing darwin/plz.yaml, not the
+# Resolve relative to this script's own location, not $PWD - task runs this
+# with its cwd set to the directory containing darwin/Taskfile.yml, not the
 # repo root, so $PWD/scripts/utils.sh does not exist.
 dir=$(dirname "$0")
 source "$dir/../scripts/utils.sh"

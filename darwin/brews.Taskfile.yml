@@ -1,31 +1,34 @@
-cmds:
+version: '3'
+
+tasks:
   apply:
     desc: Downloads and installs brews listed in the Brewfile.
-    platform: MacOS
-    actions:
+    platforms: [darwin]
+    cmds:
       - echo "Applying brews"
       - brew bundle --file ./Brewfile
-      - sh: '[ "$DOTFILES_PROFILE" = "work" ] && plz brews apply-work || true'
+      - task: apply-work
+        if: '[ "$DOTFILES_PROFILE" = "work" ]'
       - ./post-brew.sh
-      - plz brews cleanup
+      - task: cleanup
 
   apply-work:
     desc: Downloads and installs brews specifically used for work.
-    platform: MacOS
-    actions:
+    platforms: [darwin]
+    cmds:
       - echo "Applying brews"
       - brew bundle --file ./Brewfile.work.rb
 
   cleanup:
     desc: Uninstall brews not listed in the Brewfile.
-    platform: MacOS
-    actions:
+    platforms: [darwin]
+    cmds:
       - echo "Cleaning up brews"
-      - sh: cat ./Brewfile ./Brewfile.work.rb | brew bundle cleanup --file=-
+      - cat ./Brewfile ./Brewfile.work.rb | brew bundle cleanup --file=-
 
   dump:
     desc: Write all installed casks/formulae/images/taps into the Brewfile.
-    platform: MacOS
-    actions:
+    platforms: [darwin]
+    cmds:
       - echo "Dumping brews"
       - brew bundle dump --file ./Brewfile --force

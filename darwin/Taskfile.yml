@@ -1,0 +1,35 @@
+version: '3'
+
+includes:
+  packages:
+    taskfile: ./packages.Taskfile.yml
+    dir: .
+  brews:
+    taskfile: ./brews.Taskfile.yml
+    dir: .
+
+tasks:
+  apply-packages:
+    internal: true
+    platforms: [darwin]
+    cmds:
+      - task: brews:apply
+      - task: packages:apply
+
+  install-sfmono-fonts:
+    desc: Downloads the SF Mono font and patches it with NerdFonts.
+    platforms: [darwin]
+    cmds:
+      - ./install-sf-mono-nerdfont.sh
+
+  dump-packages:
+    internal: true
+    platforms: [darwin]
+    cmds:
+      - task: brews:dump
+
+  configure:
+    internal: true
+    platforms: [darwin]
+    cmds:
+      - ./configure.sh

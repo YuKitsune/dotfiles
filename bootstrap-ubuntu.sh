@@ -3,8 +3,8 @@
 set -e
 
 # Set the profile.
-# This runs first, and without gum, because plz reads .env on every
-# invocation. Nothing later in this script should depend on it existing yet.
+# This runs first, and without gum. Nothing later in this script should
+# depend on it existing yet.
 if [[ -f .env ]]; then
     echo "📄 .env file exists"
 else
@@ -54,19 +54,12 @@ else
     echo "gum is already installed."
 fi
 
-# Check if plz is installed
-if ! command -v plz &> /dev/null; then
-    # plz is installed from source using Cargo, so Rust must be installed first
-    if ! command -v cargo &> /dev/null; then
-        echo "Installing Rust..."
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-        source "$HOME/.cargo/env"
-    fi
-
-    echo "Installing plz..."
-    cargo install --git https://github.com/YuKitsune/plz
+# Check if task is installed
+if ! command -v task &> /dev/null; then
+    echo "Installing task..."
+    brew install go-task
 else
-    echo "plz is already installed."
+    echo "task is already installed."
 fi
 
 echo ""
@@ -76,4 +69,4 @@ echo "⚠️  Important: Reload your shell to apply PATH changes:"
 echo "   Run: exec bash"
 echo "   Or open a new terminal window"
 echo ""
-echo "Then run: plz apply"
+echo "Then run: task apply"

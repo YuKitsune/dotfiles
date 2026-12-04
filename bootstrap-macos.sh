@@ -3,8 +3,8 @@
 set -e
 
 # Set the profile.
-# This runs first, and without gum, because plz reads .env on every
-# invocation. Nothing later in this script should depend on it existing yet.
+# This runs first, and without gum. Nothing later in this script should
+# depend on it existing yet.
 if [[ -f .env ]]; then
     echo "📄 .env file exists"
 else
@@ -76,8 +76,8 @@ if ! command -v brew &> /dev/null; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
 
     # Persist the Homebrew shell setup to .zprofile so it is available in new
-    # terminals right away. Do not wait for `plz create-symlinks` to link
-    # the dotfiles .zshrc, as that step runs later, in `plz apply`.
+    # terminals right away. Do not wait for `task create-symlinks` to link
+    # the dotfiles .zshrc, as that step runs later, in `task apply`.
     BREW_SHELLENV_LINE='eval "$(/opt/homebrew/bin/brew shellenv)"'
     if ! grep -qF "$BREW_SHELLENV_LINE" "$HOME/.zprofile" 2>/dev/null; then
         echo "$BREW_SHELLENV_LINE" >> "$HOME/.zprofile"
@@ -86,22 +86,12 @@ else
     echo "Homebrew is already installed."
 fi
 
-# Load brew and cargo onto PATH unconditionally, regardless of whether they
-# were just installed or already present. Without this, re-running this
-# script in a shell that hasn't picked up the updated .zprofile yet would
-# make every `command -v` check below fail and re-install/re-compile
-# everything from scratch, even though it's already on disk.
+# Load brew onto PATH unconditionally, regardless of whether it was just
+# installed or already present. Without this, re-running this script in a
+# shell that hasn't picked up the updated .zprofile yet would make every
+# `command -v` check below fail and re-install everything from scratch,
+# even though it's already on disk.
 eval "$(/opt/homebrew/bin/brew shellenv)"
-export PATH="$HOME/.cargo/bin:$PATH"
-
-# Persist ~/.cargo/bin to .zprofile so `plz` is available in new terminals
-# right away. It only lands in the repo-managed .zprofile once
-# `plz create-symlinks` runs, but that's part of `plz apply`, which needs
-# `plz` on PATH to run at all - so it has to be persisted here too.
-CARGO_PATH_LINE='export PATH="$HOME/.cargo/bin:$PATH"'
-if ! grep -qF "$CARGO_PATH_LINE" "$HOME/.zprofile" 2>/dev/null; then
-    echo "$CARGO_PATH_LINE" >> "$HOME/.zprofile"
-fi
 
 # Check if gum is installed
 if ! command -v gum &> /dev/null; then
@@ -112,18 +102,13 @@ else
     echo "gum is already installed."
 fi
 
-# Check if plz is installed
-if ! command -v plz &> /dev/null; then
-    # plz is installed from source using Cargo, so Rust must be installed first
-    if ! command -v cargo &> /dev/null; then
-        echo "Installing Rust..."
-        brew install rust
-    fi
-
-    echo "Installing plz..."
-    cargo install --git https://github.com/YuKitsune/plz
+# Check if task is installed
+if ! command -v task &> /dev/null; then
+    # Install task using Homebrew
+    echo "Installing task..."
+    brew install go-task
 else
-    echo "plz is already installed."
+    echo "task is already installed."
 fi
 
 echo ""
@@ -133,4 +118,4 @@ echo "⚠️  Important: Reload your shell to apply PATH changes:"
 echo "   Run: exec zsh"
 echo "   Or open a new terminal window"
 echo ""
-echo "Then run: plz apply"
+echo "Then run: task apply"

@@ -1,0 +1,9 @@
+version: '3'
+
+tasks:
+  apply:
+    desc: Downloads and installs packages listed in packages.yaml.
+    platforms: [darwin]
+    cmds:
+      - |
+        eval "$(yq .packages ./packages.yaml | awk -F': ' '{print "./install_package.sh", $1, $2}')"

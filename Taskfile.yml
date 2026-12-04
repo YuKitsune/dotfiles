@@ -1,0 +1,54 @@
+version: '3'
+
+# Each platform task has a `platforms` filter.
+# Task skips the tasks that are not for the current platform.
+includes:
+  darwin:
+    taskfile: ./darwin/Taskfile.yml
+    dir: ./darwin
+  linux:
+    taskfile: ./linux/Taskfile.yml
+    dir: ./linux
+  windows:
+    taskfile: ./windows/Taskfile.yml
+    dir: ./windows
+
+tasks:
+  apply:
+    desc: Downloads necessary packages and applications, configures various settings, installs plugins, and creates symlinks to the config files managed in this git repository.
+    cmds:
+      - task: apply-packages
+      - task: create-symlinks
+      - task: configure
+
+  apply-packages:
+    internal: true
+    cmds:
+      - task: darwin:apply-packages
+      - task: linux:apply-packages
+      - task: windows:apply-packages
+
+  configure:
+    desc: Configures the local environment, as well as various first-party and third-party applications.
+    cmds:
+      - task: darwin:configure
+      - task: linux:configure
+      - task: windows:configure
+
+  dump:
+    desc: Writes the state of the local environment (currently just packages and plugins) to this git repository.
+    cmds:
+      - task: darwin:dump-packages
+      - task: windows:dump-packages
+
+  import-ssh-keys:
+    desc: Imports SSH keys from the password manager.
+    platforms: [darwin, linux]
+    cmds:
+      - ./scripts/import_ssh_keys.sh
+
+  create-symlinks:
+    desc: Creates symlinks for the config files and directories managed in this git repository so that they can be read by their intended application.
+    platforms: [darwin, linux]
+    cmds:
+      - ./scripts/create-symlinks.sh

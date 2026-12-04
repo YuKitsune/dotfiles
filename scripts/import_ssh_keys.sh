@@ -43,7 +43,7 @@ function write_key() {
 
 function import_from_bitwarden() {
     if ! command -v bw &> /dev/null; then
-        echo "❌ Bitwarden CLI (bw) is not installed. Run: plz system apply-packages"
+        echo "❌ Bitwarden CLI (bw) is not installed. Run: task apply"
         exit 1
     fi
 

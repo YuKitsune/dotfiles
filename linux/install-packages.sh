@@ -93,7 +93,6 @@ function install_cargo_packages() {
     fi
 
     cargo install zoxide --locked
-    cargo install --git https://github.com/YuKitsune/plz
 }
 
 function install_brew_packages() {
@@ -103,6 +102,7 @@ function install_brew_packages() {
     fi
 
     brew install lazydocker
+    brew install go-task
 }
 
 function install_ohmyposh() {
