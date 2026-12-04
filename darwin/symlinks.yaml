@@ -18,7 +18,3 @@ links:
   # Colima
   - source: ./config/colima/colima.yaml
     destination: $HOME/.config/colima/default/colima.yaml
-
-  # Rex
-  - source: ./config/rex/init.lua
-    destination: $HOME/.config/rex/init.lua
