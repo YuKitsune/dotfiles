@@ -74,10 +74,6 @@ brew "python@3.13"
 brew "ripgrep"
 # Safe, concurrent, practical language
 brew "rust"
-# Terminal multiplexer
-brew "tmux"
-# Smart session manager for the terminal
-brew "sesh"
 # Executes a program periodically, showing output fullscreen
 brew "watch"
 # Internet file retriever

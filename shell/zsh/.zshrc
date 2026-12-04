@@ -42,14 +42,6 @@ if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
   eval "$(oh-my-posh init zsh --config $DOTFILES/config/oh-my-posh.toml)"
 fi
 
-if [ "$TMUX" = "" ] && [ "$TERM_PROGRAM" = "ghostty" ]; then
-  tmux new-session
-fi
-
-if [ "$TMUX" = "" ] && [ -n "$WT_SESSION" ]; then
-  tmux new-session -A -s wsl
-fi
-
 # Node Version Manager (nvm)
 export NVM_DIR="$HOME/.config//nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm

@@ -35,7 +35,6 @@ function install_cli_tools() {
         npm \
         openssh-client \
         ripgrep \
-        tmux \
         watch \
         wget \
         zsh
