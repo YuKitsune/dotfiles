@@ -1,5 +1,5 @@
 {
-  "$schema" : "https:\/\/schema.linearmouse.app\/0.12.0",
+  "$schema" : "https:\/\/schema.linearmouse.app\/0.13.0",
   "schemes" : [
     {
       "buttons" : {
@@ -25,19 +25,7 @@
     },
     {
       "buttons" : {
-        "gesture" : {
-          "actions" : {
-            "down" : "appExpose",
-            "left" : "missionControl.spaceLeft",
-            "right" : "missionControl.spaceRight",
-            "up" : "missionControl"
-          },
-          "enabled" : false,
-          "threshold" : 50,
-          "trigger" : {
-            "button" : 2
-          }
-        }
+
       },
       "if" : {
         "device" : {
