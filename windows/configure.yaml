@@ -1,0 +1,60 @@
+# Windows settings. Run with: dotfiles configure [group...]
+#
+# Each step has one action:
+#   registry:   writes a registry value with "reg add".
+#   feature:    enables a Windows optional feature with DISM.
+#   run:        a command and its arguments. Environment variables are expanded.
+#   shell:      a script that runs in PowerShell.
+# Optional step fields:
+#   name:       the text to show for the step.
+#   profile:    run the step only for this profile (personal or work).
+#
+# Some steps need an administrator terminal.
+
+groups:
+  # Run this group before "dotfiles apply", because some packages put back the apps that it removes.
+  - name: debloat
+    description: Remove bloatware and disable telemetry with Win11Debloat
+    steps:
+      # https://github.com/Raphire/Win11Debloat
+      - name: Run Win11Debloat
+        shell: >-
+          & ([scriptblock]::Create((irm "https://win11debloat.raphi.re/")))
+          -RunDefaults -Silent -RemoveApps -RemoveCommApps -RemoveW11Outlook -RemoveGamingApps -DisableDVR
+          -ClearStart -DisableTelemetry -DisableBing -DisableSuggestions -DisableDesktopSpotlight
+          -DisableLockscreenTips -ShowHiddenFolders -ShowKnownFileExt -HideDupliDrive -TaskbarAlignLeft
+          -HideSearchTb -HideTaskview -HideChat -DisableWidgets -DisableCopilot -DisableRecall -HideHome
+          -HideGallery -ExplorerToThisPC
+
+  - name: keyboard
+    description: Keyboard repeat delay and rate
+    steps:
+      - name: Set the keyboard repeat delay to the minimum
+        registry: { key: 'HKCU\Control Panel\Keyboard', name: KeyboardDelay, type: REG_SZ, value: "0" }
+      - name: Set the keyboard repeat rate to the maximum
+        registry: { key: 'HKCU\Control Panel\Keyboard', name: KeyboardSpeed, type: REG_SZ, value: "50" }
+
+  - name: browser
+    description: Make Firefox the default web browser
+    steps:
+      - name: Set Firefox as the default web browser
+        shell: Start-Process firefox.exe -ArgumentList '--setDefaultBrowser'
+
+  - name: shutup10
+    description: Privacy settings from ooshutup10.cfg
+    steps:
+      - name: Apply the O&O ShutUp10++ settings
+        shell: Start-Process shutup10 -ArgumentList '.\windows\ooshutup10.cfg', '/quiet' -Wait
+
+  - name: features
+    description: Hyper-V, Windows Subsystem for Linux, and Virtual Machine Platform
+    steps:
+      - feature: Microsoft-Hyper-V
+      - feature: Microsoft-Windows-Subsystem-Linux
+      - feature: VirtualMachinePlatform
+
+  - name: explorer
+    description: Restart Windows Explorer to apply the changes
+    steps:
+      - name: Restart Windows Explorer
+        shell: Stop-Process -Name explorer -Force; Start-Process explorer

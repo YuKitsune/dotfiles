@@ -1,0 +1,12 @@
+# Windows packages. Run with: dotfiles packages [group...]
+# The step format is the same as in configure.yaml. Paths are relative to the root of the repository.
+
+groups:
+  - name: winget
+    description: Applications from winget.json
+    steps:
+      - run: [winget.exe, import, --import-file, ./windows/winget.json]
+
+# Run with: dotfiles dump
+dump:
+  - run: [winget.exe, export, --output, ./windows/winget.json]

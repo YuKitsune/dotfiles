@@ -105,13 +105,22 @@ else
     echo "gum is already installed."
 fi
 
-# Check if task is installed
-if ! command -v task &> /dev/null; then
-    # Install task using Homebrew
-    echo "Installing task..."
-    brew install go-task
+# Check if Go is installed
+if ! command -v go &> /dev/null; then
+    # Install Go using Homebrew
+    echo "Installing Go..."
+    brew install go
 else
-    echo "task is already installed."
+    echo "Go is already installed."
+fi
+
+# Install the dotfiles CLI into $(go env GOPATH)/bin.
+# Persist that directory on the PATH in .zprofile, the same as Homebrew above.
+echo "Installing the dotfiles CLI..."
+go -C src install ./cmd/dotfiles
+GO_BIN_LINE='export PATH="$(go env GOPATH)/bin:$PATH"'
+if ! grep -qF "$GO_BIN_LINE" "$HOME/.zprofile" 2>/dev/null; then
+    echo "$GO_BIN_LINE" >> "$HOME/.zprofile"
 fi
 
 echo ""
@@ -121,4 +130,4 @@ echo "⚠️  Important: Reload your shell to apply PATH changes:"
 echo "   Run: exec zsh"
 echo "   Or open a new terminal window"
 echo ""
-echo "Then run: task apply"
+echo "Then run: dotfiles apply"
