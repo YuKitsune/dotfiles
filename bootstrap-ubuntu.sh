@@ -54,12 +54,20 @@ else
     echo "gum is already installed."
 fi
 
-# Check if task is installed
-if ! command -v task &> /dev/null; then
-    echo "Installing task..."
-    brew install go-task
+# Check if Go is installed
+if ! command -v go &> /dev/null; then
+    echo "Installing Go..."
+    brew install go
 else
-    echo "task is already installed."
+    echo "Go is already installed."
+fi
+
+# Install the dotfiles CLI into $(go env GOPATH)/bin, and add that directory to the PATH.
+echo "Installing the dotfiles CLI..."
+go -C src install ./cmd/dotfiles
+GO_BIN_LINE='export PATH="$(go env GOPATH)/bin:$PATH"'
+if ! grep -qF "$GO_BIN_LINE" ~/.bashrc 2>/dev/null; then
+    echo "$GO_BIN_LINE" >> ~/.bashrc
 fi
 
 echo ""
@@ -69,4 +77,4 @@ echo "⚠️  Important: Reload your shell to apply PATH changes:"
 echo "   Run: exec bash"
 echo "   Or open a new terminal window"
 echo ""
-echo "Then run: task apply"
+echo "Then run: dotfiles apply"

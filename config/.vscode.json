@@ -1,10 +1,10 @@
 {
-    "editor.fontFamily": "SFMono Nerd Font Mono",
+    "editor.fontFamily": "JetBrainsMono Nerd Font Mono",
     "workbench.colorTheme": "Xcode Default (Dark)",
     "workbench.iconTheme": "vscode-icons",
     "workbench.tree.indent": 16,
     "terminal.external.osxExec": "Ghostty.app",
-    "terminal.integrated.fontFamily": "SFMono Nerd Font Mono",
+    "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font Mono",
     "diffEditor.ignoreTrimWhitespace": true,
     "svelte.enable-ts-plugin": true,
     "claudeCode.preferredLocation": "panel",

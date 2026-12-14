@@ -20,8 +20,6 @@ brew "direnv"
 brew "docker-compose"
 # Simple, fast and user-friendly alternative to find
 brew "fd"
-# Command-line outline and bitmap font editor/converter
-brew "fontforge"
 # Command-line fuzzy finder written in Go
 brew "fzf"
 # GitHub command-line tool
@@ -34,8 +32,6 @@ brew "git-cliff"
 brew "glow"
 # Open source programming language to build simple/reliable/efficient software
 brew "go"
-# Task runner / simpler Make alternative written in Go
-brew "go-task"
 # Tool for glamorous shell scripts
 brew "gum"
 # Kubernetes package manager

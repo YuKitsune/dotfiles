@@ -5,9 +5,6 @@ alias x="exit"
 alias flushdns="sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder"
 alias reset_bluetooth="sudo pkill bluetoothd"
 
-# task
-alias t="task"
-
 # nvim
 alias vi="nvim"
 alias vim="nvim"

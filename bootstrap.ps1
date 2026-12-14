@@ -10,13 +10,13 @@ if(!(Get-Command gum -ErrorAction SilentlyContinue)) {
     Write-Host "`gum installed"
 }
 
-# Ensure task is installed
-if(!(Get-Command task -ErrorAction SilentlyContinue)) {
-    Write-Host "`Downloading and Installing task"
-    scoop install task
+# Ensure Go is installed
+if(!(Get-Command go -ErrorAction SilentlyContinue)) {
+    Write-Host "`Downloading and Installing Go"
+    scoop install go
     RefreshEnv
 } else {
-    Write-Host "`task installed"
+    Write-Host "`Go installed"
 }
 
 # Ensure winget is installed
@@ -26,3 +26,15 @@ if(!(Get-Command winget -ErrorAction SilentlyContinue)) {
 } else {
     Write-Host "`winget installed"
 }
+
+# Install the dotfiles CLI into $(go env GOPATH)\bin, and add that directory to the user PATH
+Write-Host "`Installing the dotfiles CLI"
+go -C src install ./cmd/dotfiles
+$goBin = Join-Path (go env GOPATH) "bin"
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if(($userPath -split ";") -notcontains $goBin) {
+    [Environment]::SetEnvironmentVariable("Path", "$userPath;$goBin", "User")
+}
+RefreshEnv
+
+Write-Host "`Bootstrap complete! Open a new terminal, then run: dotfiles apply"

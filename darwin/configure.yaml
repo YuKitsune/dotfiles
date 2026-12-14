@@ -1,0 +1,345 @@
+# macOS settings. Run with: dotfiles configure [app...]
+# For example: dotfiles configure Finder "System Settings"
+#
+# The finder and dock sections are the settings of Finder and the Dock. The apps section is the
+# settings of the other apps. Each app can have these fields:
+#
+#   app:                     the name of the application (apps section only). The CLI uses it to restart
+#                            and open the app.
+#   domain:                  the defaults domain that the app creates when it starts for the first time.
+#                            If it is set, and the domain does not exist, the CLI skips the app. Open the app,
+#                            complete its onboarding, and then run dotfiles configure again.
+#   restart:                 quit the app after its settings change, and open it again (only if it is running).
+#                            The default is false.
+#   requiresFullDiskAccess:  make sure that the terminal has Full Disk Access first.
+#   defaults:                the defaults to write. Each default has a domain, a key, and a value.
+#                            The YAML type of the value sets the type (bool, int, float, or string).
+#                            A map adds its keys to a dictionary, and keeps the other keys.
+#                            A string with the !plist tag is a value in the property list format.
+#   commands:                commands to run after the defaults are written.
+#
+# Finder also has favorites, and the Dock also has items.
+#
+# For each app, the CLI does: the Full Disk Access check, the domain check, defaults, favorites or
+# items, commands, and then the restart. Finder and the Dock run first.
+
+finder:
+  restart: true
+  defaults:
+    # Allow quitting with ⌘ + Q. This also hides the desktop icons.
+    - { domain: com.apple.finder, key: QuitMenuItem, value: true }
+    # Sync Desktop and Documents
+    - { domain: com.apple.finder, key: FXICloudDriveDesktop, value: true }
+    - { domain: com.apple.finder, key: FXICloudDriveDocuments, value: true }
+    # Use $HOME as the default location for new Finder windows
+    # Computer: PfCm, Volume: PfVo, $HOME: PfHm, Desktop: PfDe, Documents: PfDo, All My Files: PfAF, Other: PfLo
+    - { domain: com.apple.finder, key: NewWindowTarget, value: PfHm }
+    - { domain: com.apple.finder, key: NewWindowTargetPath, value: file://$HOME }
+    # Show icons for hard drives, servers, and removable media on the desktop
+    - { domain: com.apple.finder, key: ShowExternalHardDrivesOnDesktop, value: true }
+    - { domain: com.apple.finder, key: ShowHardDrivesOnDesktop, value: true }
+    - { domain: com.apple.finder, key: ShowMountedServersOnDesktop, value: true }
+    - { domain: com.apple.finder, key: ShowRemovableMediaOnDesktop, value: true }
+    # Sidebar sections
+    - { domain: com.apple.finder, key: SidebarDevicesSectionDisclosedState, value: true }
+    - { domain: com.apple.finder, key: SidebarPlacesSectionDisclosedState, value: true }
+    - { domain: com.apple.finder, key: SidebarShowingSignedIntoiCloud, value: true }
+    - { domain: com.apple.finder, key: SidebarShowingiCloudDesktop, value: true }
+    - { domain: com.apple.finder, key: SidebarTagsSctionDisclosedState, value: false }
+    # Search the current folder
+    - { domain: com.apple.finder, key: FXDefaultSearchScope, value: SCcf }
+    # Show hidden files
+    - { domain: com.apple.finder, key: AppleShowAllFiles, value: true }
+    # Show all filename extensions
+    - { domain: NSGlobalDomain, key: AppleShowAllExtensions, value: true }
+    # Disable the warning when a file extension changes
+    - { domain: com.apple.finder, key: FXEnableExtensionChangeWarning, value: false }
+    # Remove items from the Trash after 30 days
+    - { domain: com.apple.finder, key: FXRemoveOldTrashItems, value: true }
+    # Show the status bar and the path bar
+    - { domain: com.apple.finder, key: ShowStatusBar, value: true }
+    - { domain: com.apple.finder, key: ShowPathbar, value: true }
+    # Show the icon and the text in the toolbar
+    - domain: com.apple.finder
+      key: NSToolbar Configuration Browser
+      value:
+        TB Display Mode: 1
+    # Use the column view in all Finder windows (four-letter codes for the other view modes: icnv, clmv, glyv)
+    - { domain: com.apple.finder, key: FXPreferredViewStyle, value: clmv }
+    # Expand the "General", "Open with", and "Sharing & Permissions" File Info panes
+    - domain: com.apple.finder
+      key: FXInfoPanesExpanded
+      value:
+        General: true
+        OpenWith: true
+        Privileges: true
+    # Do not create .DS_Store files on network or USB volumes
+    - { domain: com.apple.desktopservices, key: DSDontWriteNetworkStores, value: true }
+    - { domain: com.apple.desktopservices, key: DSDontWriteUSBStores, value: true }
+  # The folders to add to the end of the Finder sidebar favourites, in sequence.
+  favorites:
+    - { name: Recent, path: /System/Library/CoreServices/Finder.app/Contents/Resources/MyLibraries/myDocuments.cannedSearch }
+    - { name: Home, path: $HOME }
+    - { name: Desktop, path: $HOME/Desktop }
+    - { name: Documents, path: $HOME/Documents }
+    - { name: Code, path: $HOME/Code }
+    - { name: Applications, path: /Applications }
+    - { name: Downloads, path: $HOME/Downloads }
+  commands:
+    # Show the ~/Library folder and the /Volumes folder
+    - [chflags, nohidden, $HOME/Library]
+    - [sudo, chflags, nohidden, /Volumes]
+
+dock:
+  restart: true
+  defaults:
+    - { domain: com.apple.dock, key: tilesize, value: 40 }
+    # Hide the dock automatically, with no delay
+    - { domain: com.apple.dock, key: autohide, value: true }
+    - { domain: com.apple.dock, key: autohide-delay, value: 0.0 }
+    - { domain: com.apple.dock, key: autohide-time-modifier, value: 0.5 }
+    # Magnification
+    - { domain: com.apple.dock, key: magnification, value: true }
+    - { domain: com.apple.dock, key: largesize, value: 80 }
+    # Show indicator lights for open applications
+    - { domain: com.apple.dock, key: show-process-indicators, value: true }
+    # Make the icons of hidden applications translucent
+    - { domain: com.apple.dock, key: showhidden, value: true }
+    # Do not rearrange spaces based on activity
+    - { domain: com.apple.dock, key: mru-spaces, value: false }
+    # Group windows by application in Mission Control
+    - { domain: com.apple.dock, key: expose-group-apps, value: true }
+    # Do not show recent applications
+    - { domain: com.apple.dock, key: show-recents, value: false }
+    # Minimise applications into their dock icon
+    - { domain: com.apple.dock, key: minimize-to-application, value: true }
+  # All of the Dock items, in sequence.
+  # An item is a path, or a map with a path and a profile (personal or work).
+  items:
+    - { path: /Applications/Zen.app, profile: work }
+    - { path: /System/Cryptexes/App/System/Applications/Safari.app, profile: personal }
+    - /System/Applications/Mail.app
+    - /System/Applications/Calendar.app
+    - /Applications/Obsidian.app
+    - /System/Applications/Reminders.app
+    - /System/Applications/Messages.app
+    - { path: /Applications/Slack.app, profile: work }
+    - { path: /Applications/Discord.app, profile: personal }
+    - /System/Applications/Music.app
+    - /Applications/Rex.app
+    - $HOME/Downloads
+
+apps:
+  - app: System Settings
+    restart: true
+    defaults:
+      # Dark mode
+      - { domain: NSGlobalDomain, key: AppleInterfaceStyle, value: Dark }
+      - { domain: NSGlobalDomain, key: AppleInterfaceStyleSwitchesAutomatically, value: false }
+      # Expand the save panel by default
+      - { domain: NSGlobalDomain, key: NSNavPanelExpandedStateForSaveMode, value: true }
+      - { domain: NSGlobalDomain, key: NSNavPanelExpandedStateForSaveMode2, value: true }
+      # Use the F-keys as normal function keys
+      - { domain: NSGlobalDomain, key: com.apple.keyboard.fnState, value: true }
+      # Set a fast key repeat rate
+      - { domain: NSGlobalDomain, key: KeyRepeat, value: 1 }
+      - { domain: NSGlobalDomain, key: InitialKeyRepeat, value: 10 }
+      # Tap to click on the login screen
+      - { domain: NSGlobalDomain, key: com.apple.mouse.tapBehavior, value: 1 }
+      # Disable auto-correct and Live Text
+      - { domain: NSGlobalDomain, key: NSAutomaticSpellingCorrectionEnabled, value: false }
+      - { domain: NSGlobalDomain, key: AppleLiveTextEnabled, value: false }
+      # Tap to click
+      - { domain: com.apple.driver.AppleBluetoothMultitouch.trackpad, key: Clicking, value: true }
+      # Trackpad tracking speed
+      - { domain: .GlobalPreferences, key: com.apple.trackpad.scaling, value: 1 }
+      # Disable Siri
+      - { domain: com.apple.assistant.support, key: Assistant Enabled, value: false }
+      # Increase the sound quality for Bluetooth headphones and headsets
+      - { domain: com.apple.BluetoothAudioAgent, key: Apple Bitpool Min (editable), value: 40 }
+      # Require the password immediately after sleep or the screen saver starts
+      - { domain: com.apple.screensaver, key: askForPassword, value: 1 }
+      - { domain: com.apple.screensaver, key: askForPasswordDelay, value: 0 }
+
+  - app: Mail
+    restart: true
+    defaults:
+      # Show the icon and the text in the toolbar
+      - domain: com.apple.mail
+        key: NSToolbar Configuration MainWindow
+        value: !plist |
+          {
+              "TB Display Mode" = 1;
+              "TB Icon Size Mode" = 1;
+              "TB Is Shown" = 1;
+              "TB Size Mode" = 1;
+          }
+
+  - app: Calendar
+    defaults:
+      - { domain: com.apple.iCal, key: TimeZone support enabled, value: true }
+      - { domain: com.apple.iCal, key: last calendar view description, value: 7-day }
+
+  - app: Safari
+    restart: true
+    requiresFullDiskAccess: true
+    defaults:
+      # Use the compact tab bar
+      - { domain: com.apple.Safari, key: ShowStandaloneTabBar, value: false }
+      # Do not send search queries to Apple
+      - { domain: com.apple.Safari, key: UniversalSearchEnabled, value: false }
+      - { domain: com.apple.Safari, key: SuppressSearchSuggestions, value: true }
+      # Disable auto-correct
+      - { domain: com.apple.Safari, key: WebAutomaticSpellingCorrectionEnabled, value: false }
+      - { domain: NSGlobalDomain, key: WebAutomaticSpellingCorrectionEnabled, value: false }
+      # Show the full URL in the address bar (this still hides the scheme)
+      - { domain: com.apple.Safari, key: ShowFullURLInSmartSearchField, value: true }
+      # Do not open "safe" files automatically after a download
+      - { domain: com.apple.Safari, key: AutoOpenSafeDownloads, value: false }
+      # Hide the bookmarks bar, and the sidebar in Top Sites
+      - { domain: com.apple.Safari, key: ShowFavoritesBar, value: false }
+      - { domain: com.apple.Safari, key: ShowSidebarInTopSites, value: false }
+      # Disable the thumbnail cache for History and Top Sites
+      - { domain: com.apple.Safari, key: DebugSnapshotsUpdatePolicy, value: 2 }
+      # Enable the debug menu
+      - { domain: com.apple.Safari, key: IncludeInternalDebugMenu, value: true }
+      # Make the search banners default to "Contains" instead of "Starts With"
+      - { domain: com.apple.Safari, key: FindOnPageMatchesWordStartsOnly, value: false }
+      # Remove the icons from the bookmarks bar
+      - { domain: com.apple.Safari, key: ProxiesInBookmarksBar, value: "()" }
+      # Enable the Develop menu and the Web Inspector
+      - { domain: com.apple.Safari, key: IncludeDevelopMenu, value: true }
+      - { domain: com.apple.Safari, key: WebKitDeveloperExtrasEnabledPreferenceKey, value: true }
+      - { domain: com.apple.Safari, key: com.apple.Safari.ContentPageGroupIdentifier.WebKit2DeveloperExtrasEnabled, value: true }
+      # Add a context menu item that shows the Web Inspector in web views
+      - { domain: NSGlobalDomain, key: WebKitDeveloperExtras, value: true }
+      # Disable AutoFill
+      - { domain: com.apple.Safari, key: AutoFillFromAddressBook, value: false }
+      - { domain: com.apple.Safari, key: AutoFillPasswords, value: false }
+      - { domain: com.apple.Safari, key: AutoFillCreditCardData, value: false }
+      - { domain: com.apple.Safari, key: AutoFillMiscellaneousForms, value: false }
+      # Warn about fraudulent websites
+      - { domain: com.apple.Safari, key: WarnAboutFraudulentWebsites, value: true }
+      # Disable plug-ins
+      - { domain: com.apple.Safari, key: WebKitPluginsEnabled, value: false }
+      - { domain: com.apple.Safari, key: com.apple.Safari.ContentPageGroupIdentifier.WebKit2PluginsEnabled, value: false }
+      # Disable Java
+      - { domain: com.apple.Safari, key: WebKitJavaEnabled, value: false }
+      - { domain: com.apple.Safari, key: com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaEnabled, value: false }
+      - { domain: com.apple.Safari, key: com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaEnabledForLocalFiles, value: false }
+      # Block pop-up windows
+      - { domain: com.apple.Safari, key: WebKitJavaScriptCanOpenWindowsAutomatically, value: false }
+      - { domain: com.apple.Safari, key: com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaScriptCanOpenWindowsAutomatically, value: false }
+      # Enable "Do Not Track"
+      - { domain: com.apple.Safari, key: SendDoNotTrackHTTPHeader, value: true }
+      # Update extensions automatically
+      - { domain: com.apple.Safari, key: InstallExtensionUpdatesAutomatically, value: true }
+      # Enable privacy protection for normal and private browsing
+      - { domain: com.apple.Safari, key: EnableEnhancedPrivacyInRegularBrowsing, value: true }
+      # Warn before connecting to HTTP websites
+      - { domain: com.apple.Safari, key: UseHTTPSOnly, value: true }
+      # Prevent cross-site tracking
+      - { domain: com.apple.Safari, key: BlockStoragePolicy, value: 2 }
+      - { domain: com.apple.Safari, key: WebKitPreferences.storageBlockingPolicy, value: 1 }
+      - { domain: com.apple.Safari, key: WebKitStorageBlockingPolicy, value: 1 }
+      # Hide the IP address. From trackers and websites: 66976960. From trackers only: 66976972.
+      - { domain: com.apple.Safari, key: WBSPrivacyProxyAvailabilityTraffic, value: 66976960 }
+      # Disable privacy-preserving ads
+      - { domain: com.apple.Safari, key: WebKitPreferences.privateClickMeasurementEnabled, value: false }
+      # Toolbar
+      - domain: com.apple.Safari
+        key: NSToolbar Configuration BrowserToolbarIdentifier-v4.6
+        value: !plist |
+          {
+              "TB Display Mode" = 2;
+              "TB Item Identifiers" = (
+                  CombinedSidebarTabGroupToolbarIdentifier,
+                  SidebarSeparatorToolbarItemIdentifier,
+                  BackForwardToolbarIdentifier,
+                  UnifiedTabBarToolbarIdentifier,
+                  ShowWebInspectorToolbarIdentifier,
+                  ShowDownloadsToolbarIdentifier,
+                  "WebExtension-com.bitwarden.desktop.safari (LTZ2PFU5D6)",
+                  NewTabToolbarIdentifier
+              );
+          }
+      - domain: com.apple.Safari
+        key: ExtensionsToolbarConfiguration BrowserToolbarIdentifier-v4.6
+        value: !plist |
+          {
+              "OrderedToolbarItemIdentifiers" = (
+                  SidebarSeparatorToolbarItemIdentifier,
+                  BackForwardToolbarIdentifier,
+                  UnifiedTabBarToolbarIdentifier,
+                  "com.adguard.safari.AdGuard.Extension (TC3Q7MAJXF) Button",
+                  ShowWebInspectorToolbarIdentifier,
+                  ShowDownloadsToolbarIdentifier,
+                  "WebExtension-com.bitwarden.desktop.safari (LTZ2PFU5D6)",
+                  NewTabToolbarIdentifier
+              );
+              UserRemovedToolbarItemIdentifiers = (
+                  "com.adguard.safari.AdGuard.Extension (TC3Q7MAJXF) Button"
+              );
+          }
+
+  - app: App Store
+    defaults:
+      # Enable the WebKit Developer Tools and the debug menu
+      - { domain: com.apple.appstore, key: WebKitDeveloperExtras, value: true }
+      - { domain: com.apple.appstore, key: ShowDebugMenu, value: true }
+      # Check for software updates automatically, every day
+      - { domain: com.apple.SoftwareUpdate, key: AutomaticCheckEnabled, value: true }
+      - { domain: com.apple.SoftwareUpdate, key: ScheduleFrequency, value: 1 }
+      # Download new updates in the background
+      - { domain: com.apple.SoftwareUpdate, key: AutomaticDownload, value: true }
+      # Install system data files and security updates
+      - { domain: com.apple.SoftwareUpdate, key: CriticalUpdateInstall, value: true }
+      # Download apps that were purchased on other Macs
+      - { domain: com.apple.SoftwareUpdate, key: ConfigDataInstall, value: 1 }
+      # Update apps automatically
+      - { domain: com.apple.commerce, key: AutoUpdate, value: true }
+
+  - app: Music
+    restart: true
+    defaults:
+      # Disable crossfade, and the notifications when the song changes
+      - { domain: com.apple.Music, key: TransitionsEnabled, value: false }
+      - { domain: com.apple.Music, key: userWantsPlaybackNotifications, value: false }
+
+  - app: Rectangle
+    domain: com.knollsoft.Rectangle
+    restart: true
+    defaults:
+      - { domain: com.knollsoft.Rectangle, key: launchOnLogin, value: true }
+      - { domain: com.knollsoft.Rectangle, key: hideMenubarIcon, value: true }
+      - { domain: com.knollsoft.Rectangle, key: SUEnableAutomaticChecks, value: true }
+      - { domain: com.knollsoft.Rectangle, key: gapSize, value: 16 }
+      # Todo: Key bindings for 6ths
+      # bottomCenterSixth = { keyCode = 23; modifierFlags = 786432; };
+      # bottomLeftSixth   = { keyCode = 21; modifierFlags = 786432; };
+      # bottomRightSixth  = { keyCode = 22; modifierFlags = 786432; };
+      # topCenterSixth    = { keyCode = 19; modifierFlags = 786432; };
+      # topLeftSixth      = { keyCode = 18; modifierFlags = 786432; };
+      # topRightSixth     = { keyCode = 20; modifierFlags = 786432; };
+
+  - app: Fork
+    domain: com.DanPristupov.Fork
+    defaults:
+      - { domain: com.DanPristupov.Fork, key: defaultSourceFolder, value: $HOME/Code }
+
+  - app: MeetingBar
+    domain: leits.MeetingBar
+    restart: true
+    defaults:
+      - { domain: leits.MeetingBar, key: eventTitleIconFormat, value: iconCalendar }
+      - { domain: leits.MeetingBar, key: nonAllDayEvents, value: hide_without_meeting_link }
+      - { domain: leits.MeetingBar, key: fullscreenNotification, value: true }
+      # When the event starts
+      - { domain: leits.MeetingBar, key: fullscreenNotificationTime, value: 5 }
+
+  - app: LinearMouse
+    domain: com.lujjjh.LinearMouse
+    restart: true
+    defaults:
+      # Hide the menu bar icon
+      - { domain: com.lujjjh.LinearMouse, key: showInMenuBar, value: false }

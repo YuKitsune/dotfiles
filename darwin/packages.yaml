@@ -1,3 +1,20 @@
-packages:
-  dockutil: https://github.com/kcrawford/dockutil/releases/download/3.0.2/dockutil-3.0.2.pkg
-  mysides: https://github.com/mosen/mysides/releases/download/v1.0.1/mysides-1.0.1.pkg
+# macOS packages. Run with: dotfiles packages [group...]
+# Each step has one action: "run" (a command and its arguments) or "shell" (a script that runs in sh).
+# Optional step fields: "name" (the text to show) and "profile" (personal or work).
+# Paths are relative to the root of the repository.
+
+groups:
+  - name: brews
+    description: Homebrew formulae, casks, and taps from the Brewfiles
+    steps:
+      - run: [brew, bundle, --file, ./darwin/Brewfile]
+      - run: [brew, bundle, --file, ./darwin/Brewfile.work.rb]
+        profile: work
+      - name: Configure fzf
+        shell: '"$(brew --prefix)/opt/fzf/install"'
+      - name: List the brews that are not in the Brewfiles
+        shell: cat ./darwin/Brewfile ./darwin/Brewfile.work.rb | brew bundle cleanup --file=-
+
+# Run with: dotfiles dump
+dump:
+  - run: [brew, bundle, dump, --file, ./darwin/Brewfile, --force]

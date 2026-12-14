@@ -1,0 +1,149 @@
+# Linux (Ubuntu) packages. Run with: dotfiles packages [group...]
+#
+# Each step has one action:
+#   run:               a command and its arguments. $HOME and other environment variables are expanded.
+#   shell:             a script that runs in sh.
+#   vscodeExtensions:  VS Code extensions to install. The CLI uses "code", or the VS Code Flatpak.
+# Optional step fields:
+#   name:              the text to show for the step.
+#   profile:           run the step only for this profile (personal or work).
+#   unlessInstalled:   skip the step if this command is on the PATH.
+
+groups:
+  - name: cli-tools
+    description: CLI tools from APT and Snap, and zsh as the default shell
+    steps:
+      - run: [sudo, apt-get, update]
+      - run:
+          - sudo
+          - apt-get
+          - install
+          - -y
+          - ansible
+          - bash
+          - bat
+          - curl
+          - direnv
+          - fd-find
+          - fzf
+          - git
+          - httpie
+          - hugo
+          - hyperfine
+          - jq
+          - libfido2-dev
+          - llvm
+          - neovim
+          - nodejs
+          - npm
+          - openssh-client
+          - ripgrep
+          - watch
+          - wget
+          - zsh
+      - run: [sudo, apt-get, install, -y, python3, python3-pip]
+      - run: [sudo, apt-get, install, -y, golang-go]
+      - run: [sudo, apt-get, install, -y, lazygit]
+      - run: [sudo, snap, install, yq]
+      - run: [sudo, snap, install, --classic, kubectl]
+      - run: [sudo, snap, install, --classic, helm]
+      - run: [sudo, snap, install, minikube]
+      - run: [sudo, snap, install, delve, --classic]
+      - name: Make zsh the default shell
+        shell: |
+          if [ "$SHELL" != "$(command -v zsh)" ]; then
+            chsh -s "$(command -v zsh)"
+            echo "Log out and log in again to use zsh."
+          fi
+
+  - name: rust
+    description: Rust, from rustup
+    steps:
+      - name: Install Rust
+        unlessInstalled: rustc
+        shell: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+
+  - name: gh
+    description: GitHub CLI
+    steps:
+      - name: Add the GitHub CLI APT repository
+        shell: |
+          curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+          sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+      - run: [sudo, apt-get, update]
+      - run: [sudo, apt-get, install, -y, gh]
+
+  - name: cargo-packages
+    description: Packages from cargo (needs the rust group)
+    steps:
+      # The cargo env file puts cargo on the PATH, also if Rust was installed in this run.
+      - name: cargo install zoxide
+        shell: . "$HOME/.cargo/env" && cargo install zoxide --locked
+
+  - name: brew-packages
+    description: Packages from Homebrew
+    steps:
+      - run: [brew, install, lazydocker]
+
+  - name: oh-my-posh
+    description: oh-my-posh prompt
+    steps:
+      - name: Install oh-my-posh
+        shell: curl -s https://ohmyposh.dev/install.sh | bash -s
+
+  - name: gui-apps
+    description: GUI applications from Flathub
+    steps:
+      - run: [sudo, apt-get, install, -y, flatpak]
+        unlessInstalled: flatpak
+      - run: [flatpak, remote-add, --if-not-exists, flathub, https://flathub.org/repo/flathub.flatpakrepo]
+      - run:
+          - flatpak
+          - install
+          - -y
+          - flathub
+          - com.discordapp.Discord
+          - md.obsidian.Obsidian
+          - org.signal.Signal
+          - com.spotify.Client
+          - com.visualstudio.code
+          - org.videolan.VLC
+          - com.yubico.yubioath
+
+  - name: docker
+    description: Docker Engine
+    steps:
+      - name: Install Docker
+        unlessInstalled: docker
+        shell: |
+          curl -fsSL https://get.docker.com -o get-docker.sh
+          sudo sh get-docker.sh
+          sudo usermod -aG docker "$USER"
+          rm get-docker.sh
+          echo "Log out and log in again to use the docker group."
+
+  - name: vscode-extensions
+    description: VS Code extensions
+    steps:
+      - vscodeExtensions:
+          - anthropic.claude-code
+          - bradlc.vscode-tailwindcss
+          - davidanson.vscode-markdownlint
+          - dbaeumer.vscode-eslint
+          - docker.docker
+          - eamodio.gitlens
+          - editorconfig.editorconfig
+          - esbenp.prettier-vscode
+          - golang.go
+          - heybourn.headwind
+          - maptz.camelcasenavigation
+          - mateocerquetella.xcode-12-theme
+          - mikestead.dotenv
+          - ms-azuretools.vscode-containers
+          - ms-azuretools.vscode-docker
+          - rust-lang.rust-analyzer
+          - tamasfe.even-better-toml
+          - tobermory.es6-string-html
+          - vscode-icons-team.vscode-icons
+          - wayou.vscode-todo-highlight
